@@ -11,33 +11,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Setup Node.js
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: "20.x"
+          cache: "npm"
 
-      # Install dependencies, build, and test
-      - name: Install dependencies, build, and test
-        run: |
-          npm ci
-          npm run build
-          npm run test || echo "No tests found."
+      - name: Install dependencies
+        run: npm ci
 
-      # Zip the built app for deployment
+      - name: Build Next.js app
+        run: npm run build
+
+      # Optional: run tests
+      - name: Run tests
+        run: npm run test --if-present
+
       - name: Zip artifact for deployment
         run: |
-          zip -r release.zip . -x "*.git*" "*.zip"
+          zip -r release.zip . -x "*.git*" "node_modules/*" "*.zip"
 
-      # Upload artifact using v4
       - name: Upload artifact for deployment
         uses: actions/upload-artifact@v4
         with:
-          name: node-app
+          name: nextjs-app
           path: release.zip
 
   deploy:
@@ -45,20 +45,17 @@ jobs:
     needs: build
 
     steps:
-      # Download artifact using v4
-      - name: Download artifact
+      - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
-          name: node-app
+          name: nextjs-app
 
-      # Unzip artifact
       - name: Unzip artifact
         run: unzip release.zip
 
-      # Deploy to Azure Web App
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v2
         with:
-          app-name: ukie-clonenextpermit
+          app-name: ukie-clonenextpermit # 🔑 Your app name here
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE }}
           package: .
