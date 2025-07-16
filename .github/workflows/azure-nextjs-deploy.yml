@@ -31,7 +31,7 @@ jobs:
       # Zip the built app for deployment
       - name: Zip artifact for deployment
         run: |
-          zip -r release.zip . -x "*.git*" "node_modules/*" "*.zip"
+          zip -r release.zip . -x "*.git*" "*.zip"
 
       # Upload artifact using v4
       - name: Upload artifact for deployment
