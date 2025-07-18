@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model Project {
+  id          String   @id(map: "PK_Project") @db.NChar(50)
+  unitId      String   @db.NChar(10)
+  name        String   @db.NChar(10)
+  createdAt   DateTime @db.DateTimeOffset
+  status      String   @db.NChar(10)
+  createdBy   String?  @db.NChar(20)
+  description String?  @db.NChar(100)
+
+  @@ignore
+}
