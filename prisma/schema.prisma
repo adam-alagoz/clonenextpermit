@@ -6,17 +6,35 @@ generator client {
 datasource db {
   provider = "sqlserver"
   url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model Project {
-  id          String   @id(map: "PK_Project") @db.NChar(50)
+  id          String   @id(map: "PK_Project") @default(dbgenerated("newid()")) @db.UniqueIdentifier
   unitId      String   @db.NChar(10)
   name        String   @db.NChar(10)
   createdAt   DateTime @db.DateTimeOffset
   status      String   @db.NChar(10)
   createdBy   String?  @db.NChar(20)
   description String?  @db.NChar(100)
-
-  @@ignore
+  Document    Document[]
+}
+model Document {
+  id                                                                                                      String                            @id(map: "PK_Document") @default(dbgenerated("newid()"), map: "DF_Document_id") @db.UniqueIdentifier
+  projectId                                                                                               String                            @db.UniqueIdentifier
+  parentDocumentId                                                                                        String?                           @db.UniqueIdentifier
+  documentTypeId                                                                                          String                            @db.UniqueIdentifier
+  prefixId                                                                                                Int?
+  prefix                                                                                                  String?                           @db.NVarChar(4000)
+  prefixName                                                                                              String?                           @db.NVarChar(4000)
+  name                                                                                                    String                            @db.NVarChar(150)
+  createdAt                                                                                               DateTime                          @default(now(), map: "DF_Document_createdAt") @db.DateTimeOffset
+  createdBy                                                                                               String?                           @db.NVarChar(150)
+  companyId                                                                                               String?                           @db.UniqueIdentifier
+  status                                                                                                  Int                               @default(0, map: "DF_Document_status") @db.TinyInt
+  unitId                                                                                                  String?                           @db.NVarChar(10)
+  expireAt                                                                                                DateTime?                         @db.DateTimeOffset
+  Project                                                                                                 Project                           @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_Document_Project")
+                                                                                 
 }
