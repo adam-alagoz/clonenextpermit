@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  return NextResponse.json({ message: "Hello from projects API!" });
+  const projects = await prisma.project.findMany({
+    include: { Document: true },
+  });
+  return NextResponse.json(projects);
 }
