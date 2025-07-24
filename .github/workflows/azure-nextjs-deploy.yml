@@ -32,13 +32,13 @@ jobs:
       - name: Build Next.js app
         run: npm run build
 
-      - name: Move build output for Azure deployment
-        run: |
-          mkdir -p ./build/standalone/public
-          cp -r ./public ./build/standalone/public
-          cp -r .next ./build/standalone/.next
-          cp -r node_modules ./build/standalone/node_modules
-          cp package.json ./build/standalone/package.json
+      # - name: Move build output for Azure deployment
+      #   run: |
+      #     mkdir -p ./build/standalone/public
+      #     cp -r ./public ./build/standalone/public
+      #     cp -r .next ./build/standalone/.next
+      #     cp -r node_modules ./build/standalone/node_modules
+      #     cp package.json ./build/standalone/package.json
 
       - name: "Deploy to Azure Web App"
         uses: azure/webapps-deploy@v3
