@@ -1,7 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import React from "react";
 
 export interface Document {
   id: string;
@@ -18,7 +17,7 @@ export interface Project {
   Document: Document[];
 }
 const useProjects = () => {
-  return useQuery<Project[], Error>({
+  return useQuery<Project[]>({
     queryKey: ["projects"],
     queryFn: async () => {
       const { data } = await axios.get("/api/projects");
